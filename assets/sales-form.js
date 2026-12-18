@@ -4,6 +4,7 @@ const itemRowTemplate = document.getElementById('item-row-template');
 const grandTotalCell = document.getElementById('grand-total');
 const formMessage = document.getElementById('form-message');
 const newSaleButton = document.getElementById('new-sale');
+const saveSaleButton = document.getElementById('save-sale');
 
 const formatCurrency = (amount) => 'Rp ' + amount.toLocaleString('id-ID');
 
@@ -13,11 +14,15 @@ function recalculateTotals() {
     itemRows.querySelectorAll('tr').forEach((row) => {
         const selectedOption = row.querySelector('select').selectedOptions[0];
         const unitPrice = Number(selectedOption?.dataset.price ?? 0);
-        const quantity = Number(row.querySelector('input[name="quantity[]"]').value || 0);
+        const quantity = Number(
+            row.querySelector('input[name="quantity[]"]').value || 0,
+        );
         const subtotal = unitPrice * quantity;
 
-        row.querySelector('.item-price').textContent = formatCurrency(unitPrice);
-        row.querySelector('.item-subtotal').textContent = formatCurrency(subtotal);
+        row.querySelector('.item-price').textContent =
+            formatCurrency(unitPrice);
+        row.querySelector('.item-subtotal').textContent =
+            formatCurrency(subtotal);
         grandTotal += subtotal;
     });
 
@@ -49,6 +54,12 @@ itemRows.addEventListener('click', (event) => {
 saleForm.addEventListener('submit', async (event) => {
     event.preventDefault();
 
+    if (saveSaleButton.disabled) {
+        return;
+    }
+
+    saveSaleButton.disabled = true;
+
     try {
         const response = await fetch(saleForm.action, {
             method: 'POST',
@@ -58,13 +69,18 @@ saleForm.addEventListener('submit', async (event) => {
 
         if (!response.ok) {
             showMessage(result.message, true);
+            saveSaleButton.disabled = false;
             return;
         }
 
-        showMessage('Transaksi ' + result.invoice_number + ' tersimpan.', false);
+        showMessage(
+            'Transaksi ' + result.invoice_number + ' tersimpan.',
+            false,
+        );
         newSaleButton.hidden = false;
     } catch (error) {
         showMessage('Gagal menyimpan, periksa koneksi.', true);
+        saveSaleButton.disabled = false;
     }
 });
 
@@ -75,6 +91,7 @@ newSaleButton.addEventListener('click', () => {
     addItemRow();
     formMessage.hidden = true;
     newSaleButton.hidden = true;
+    saveSaleButton.disabled = false;
     saleForm.elements.customer_code.focus();
 });
 
