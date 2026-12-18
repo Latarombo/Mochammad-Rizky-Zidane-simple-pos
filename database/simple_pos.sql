@@ -23,7 +23,8 @@ CREATE TABLE customers (
     name VARCHAR(100) NOT NULL,
     phone VARCHAR(20) NULL,
     city VARCHAR(50) NULL,
-    PRIMARY KEY (id)
+    PRIMARY KEY (id),
+    KEY idx_customers_customer_code (customer_code)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE products (
