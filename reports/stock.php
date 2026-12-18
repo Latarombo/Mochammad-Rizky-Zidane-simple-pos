@@ -9,10 +9,10 @@ $currentPage = max(1, (int) ($_GET['page'] ?? 1));
 $keyword = trim($_GET['keyword'] ?? '');
 $keywordPattern = '%' . $keyword . '%';
 
-$statement = $db->prepare('SELECT COUNT(*) AS rows FROM products WHERE name LIKE ? OR sku LIKE ?');
+$statement = $db->prepare('SELECT COUNT(*) AS total_rows FROM products WHERE name LIKE ? OR sku LIKE ?');
 $statement->bind_param('ss', $keywordPattern, $keywordPattern);
 $statement->execute();
-$totalProducts = (int) $statement->get_result()->fetch_assoc()['rows'];
+$totalProducts = (int) $statement->get_result()->fetch_assoc()['total_rows'];
 
 $totalPages = max(1, (int) ceil($totalProducts / PRODUCTS_PER_PAGE));
 $currentPage = min($currentPage, $totalPages);
