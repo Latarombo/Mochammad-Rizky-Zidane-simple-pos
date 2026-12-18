@@ -11,21 +11,21 @@ if (DateTime::createFromFormat('Y-m-d', $reportDate) === false) {
 }
 
 $statement = $db->prepare(
-    'SELECT COUNT(*) AS transaction_count, COALESCE(SUM(total_amount), 0) AS sales_total
+    "SELECT COUNT(*) AS transaction_count, COALESCE(SUM(total_amount), 0) AS sales_total
      FROM sales
-     WHERE sale_date = ?'
+     WHERE sale_date = ? AND status = 'completed'"
 );
 $statement->bind_param('s', $reportDate);
 $statement->execute();
 $summary = $statement->get_result()->fetch_assoc();
 
 $statement = $db->prepare(
-    'SELECT u.full_name, COUNT(*) AS transaction_count, SUM(s.total_amount) AS sales_total
+    "SELECT u.full_name, COUNT(*) AS transaction_count, SUM(s.total_amount) AS sales_total
      FROM sales s
      JOIN users u ON u.id = s.cashier_id
-     WHERE s.sale_date = ?
+     WHERE s.sale_date = ? AND s.status = 'completed'
      GROUP BY u.id, u.full_name
-     ORDER BY u.full_name'
+     ORDER BY u.full_name"
 );
 $statement->bind_param('s', $reportDate);
 $statement->execute();
